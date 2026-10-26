@@ -1,9 +1,11 @@
 import random
 
-
+"I for ice, B for Bumbus"
+"ijkl to look, x to shoot"
+"need to make bow shoot one block ahead in direction you are looking"
 class WumpusWorld:
     def __init__(self):
-        self.grid_size = 4
+        self.grid_size = 8
         self.agent_pos = [0, 0]  # Starts at bottom-left (0,0)
         self.agent_alive = True
         self.has_gold = False
@@ -28,9 +30,9 @@ class WumpusWorld:
         # Place Gold
         self.gold_pos = random.choice(all_positions)
 
-        # Place Pits (Each remaining square has a 20% probability of being a pit)
+        # Place Pits (Each remaining square has a 10% probability of being a pit)
         for pos in all_positions:
-            if pos != self.gold_pos and random.random() < 0.2:
+            if pos != self.gold_pos and random.random() < 0.1:
                 self.pit_positions.append(pos)
 
     def _get_neighbors(self, pos):

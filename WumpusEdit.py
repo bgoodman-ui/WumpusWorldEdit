@@ -1,65 +1,147 @@
-"""
-print("Hello World")
-"""
-
 import random
 
-# Grid size
-ROWS, COLS = 4, 4
 
-# Initialize grid with safe cells
-grid = [['Safe' for _ in range(COLS)] for _ in range(ROWS)]
+class WumpusWorld:
+    def __init__(self):
+        self.grid_size = 4
+        self.agent_pos = [0, 0]  # Starts at bottom-left (0,0)
+        self.agent_alive = True
+        self.has_gold = False
+        self.score = 0
 
-# Place hazards
-for _ in range(3):  # pits
-    r, c = random.randint(0, ROWS-1), random.randint(0, COLS-1)
-    grid[r][c] = 'PIT'
-for _ in range(1):  # Wumpus
-    r, c = random.randint(0, ROWS-1), random.randint(0, COLS-1)
-    grid[r][c] = 'WUMPUS'
-for _ in range(1):  # Gold
-    r, c = random.randint(0, ROWS-1), random.randint(0, COLS-1)
-    grid[r][c] = 'GOLD'
-for _ in range(1):  # Player
-    r, c = 0, 0
-    grid[r][c] = 'PLAYER'
+        # Board elements
+        self.wumpus_pos = None
+        self.gold_pos = None
+        self.pit_positions = []
 
-# Agent start position
-row, col = 0, 0
+        self._generate_world()
 
-print("Wumpus World (4x4) — Use w/s/a/d to move")
-print("Grid:")
-for r in range(ROWS):
-    print(" ".join(grid[r]))
+    def _generate_world(self):
+        """Randomly populates the grid with a Wumpus, Gold, and Pits (20% chance per tile)."""
+        all_positions = [[r, c] for r in range(self.grid_size) for c in range(self.grid_size)]
+        all_positions.remove([0, 0])  # Safe starting square
 
-while True:
-    move = input("Move (w/s/a/d) or 'q' to quit: ").strip().lower()
-    if move == 'q':
-        break
-    if move == 'w' and row > 0:
-        row -= 1
-    elif move == 's' and row < ROWS-1:
-        row += 1
-    elif move == 'a' and col > 0:
-        col -= 1
-    elif move == 'd' and col < COLS-1:
-        col += 1
-    else:
-        print("Invalid move")
-        continue
+        # Place Wumpus
+        self.wumpus_pos = random.choice(all_positions)
+        all_positions.remove(self.wumpus_pos)
 
-    cell = grid[row][col]
-    print(f"You are now at ({row},{col}) — {cell}")
+        # Place Gold
+        self.gold_pos = random.choice(all_positions)
 
-    if cell == 'PIT':
-        print("You fell into a pit! Game over.")
-        break
-    elif cell == 'WUMPUS':
-        print("You encountered the Wumpus! Game over.")
-        break
-    elif cell == 'GOLD':
-        print("You found the gold!")
-        # Optional: end game or continue
-        break
+        # Place Pits (Each remaining square has a 20% probability of being a pit)
+        for pos in all_positions:
+            if pos != self.gold_pos and random.random() < 0.2:
+                self.pit_positions.append(pos)
 
-print("Game ended.")
+    def _get_neighbors(self, pos):
+        """Returns valid adjacent squares (Up, Down, Left, Right)."""
+        r, c = pos
+        neighbors = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
+        return [n for n in neighbors if 0 <= n[0] < self.grid_size and 0 <= n[1] < self.grid_size]
+
+    def get_percepts(self):
+        """Returns the sensory indicators for the agent's current position."""
+        percepts = []
+        if self.agent_pos == self.gold_pos and not self.has_gold:
+            percepts.append("Glitter ")
+        if any(n == self.wumpus_pos for n in self._get_neighbors(self.agent_pos)):
+            percepts.append("Stench ")
+        if any(n in self.pit_positions for n in self._get_neighbors(self.agent_pos)):
+            percepts.append("Breeze ")
+        return percepts if percepts else ["None"]
+
+    def move(self, direction):
+        """Moves the agent in the specified direction."""
+        if not self.agent_alive:
+            return
+
+        self.score -= 1  # -1 penalty per action
+        r, c = self.agent_pos
+
+        if direction == 'W' and r < self.grid_size - 1:  # Up
+            self.agent_pos = [r + 1, c]
+        elif direction == 'S' and r > 0:  # Down
+            self.agent_pos = [r - 1, c]
+        elif direction == 'A' and c > 0:  # Left
+            self.agent_pos = [r, c - 1]
+        elif direction == 'D' and c < self.grid_size - 1:  # Right
+            self.agent_pos = [r, c + 1]
+        else:
+            print(" Bump! You hit a wall.")
+            return
+
+        self._check_game_over()
+
+    def grab_gold(self):
+        """Action to pick up the gold if present."""
+        if self.agent_pos == self.gold_pos and not self.has_gold:
+            self.has_gold = True
+            self.score += 1000
+            print(" You grabbed the Gold!")
+        else:
+            print(" There is no gold here to grab.")
+
+    def _check_game_over(self):
+        """Evaluates whether the agent stepped into lethal danger."""
+        if self.agent_pos == self.wumpus_pos:
+            self.agent_alive = False
+            self.score -= 1000
+            print(" GAME OVER: You were eaten by the Wumpus!")
+        elif self.agent_pos in self.pit_positions:
+            self.agent_alive = False
+            self.score -= 1000
+            print(" GAME OVER: You fell into a bottomless Pit!")
+
+    def display_world(self):
+        """Renders the grid from top-down viewpoint."""
+        print("\n--- WUMPUS WORLD BOARD ---")
+        for r in range(self.grid_size - 1, -1, -1):
+            row_str = "|"
+            for c in range(self.grid_size):
+                cell_items = []
+                if [r, c] == self.agent_pos:
+                    cell_items.append("A")
+                if [r, c] == self.wumpus_pos:
+                    cell_items.append("W")
+                if [r, c] == self.gold_pos and not self.has_gold:
+                    cell_items.append("G")
+                if [r, c] in self.pit_positions:
+                    cell_items.append("P")
+
+                cell_str = "".join(cell_items)
+                row_str += f" {cell_str.ljust(3)} |"
+            print(row_str)
+        print("--------------------------")
+
+
+# --- Interactive Game Loop ---
+if __name__ == "__main__":
+    game = WumpusWorld()
+    print("Welcome to Wumpus World!")
+    print("Controls: W (Up), S (Down), A (Left), D (Right) | G (Grab Gold) | Q (Quit)")
+
+    while game.agent_alive:
+        game.display_world()
+        print(f"Current Position: {game.agent_pos}")
+        print(f"Sensors perceive: {', '.join(game.get_percepts())}")
+        print(f"Current Score: {game.score}")
+
+        action = input("Enter action: ").strip().upper()
+
+        if action in ['W', 'A', 'S', 'D']:
+            game.move(action)
+        elif action == 'G':
+            game.grab_gold()
+        elif action == 'Q':
+            print("You safely retired from the cave.")
+            break
+        else:
+            print("Invalid input!")
+
+        if game.has_gold and game.agent_pos == [0, 0]:
+            game.display_world()
+            print(f" VICTORY! You escaped back to the start with the Gold! Final Score: {game.score}")
+            break
+
+    if not game.agent_alive:
+        print(f"Final Score: {game.score}")

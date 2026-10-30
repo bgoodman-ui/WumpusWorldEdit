@@ -16,6 +16,7 @@ class WumpusWorld:
         self.wumpus_pos = None
         self.gold_pos = None
         self.pit_positions = []
+        self.ice_positions = []
 
         self._generate_world()
 
@@ -35,6 +36,10 @@ class WumpusWorld:
         for pos in all_positions:
             if pos != self.gold_pos and random.random() < 0.1:
                 self.pit_positions.append(pos)
+        #place ice block (10% chance of being an ice block)
+        for pos in all_positions:
+            if pos != self.gold_pos and pos not in self.pit_positions and random.random() < 0.1:
+                self.ice_positions.append(pos)
 
     def _get_neighbors(self, pos):
         """Returns valid adjacent squares (Up, Down, Left, Right)."""
@@ -51,29 +56,43 @@ class WumpusWorld:
             percepts.append("Stench ")
         if any(n in self.pit_positions for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Breeze ")
+        if any(n in self.ice_positions for n in self._get_neighbors(self.agent_pos)):
+            percepts.append("A cold wind blows")
         return percepts if percepts else ["None"]
 
+
+    DIRECTIONS = {'W': (1, 0), 'S': (-1, 0), 'A': (0, -1), 'D': (0, 1)}
+
+    def _in_bounds(self, pos):
+        return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < self.grid_size
+
     def move(self, direction):
-        """Moves the agent in the specified direction."""
+        """Moves the agent in the specified direction. slides an extra space if step on ice"""
         if not self.agent_alive:
             return
 
         self.score -= 1  # -1 penalty per action
-        r, c = self.agent_pos
+        dr, dc = self.DIRECTIONS[direction]
+        new_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
 
-        if direction == 'W' and r < self.grid_size - 1:  # Up
-            self.agent_pos = [r + 1, c]
-        elif direction == 'S' and r > 0:  # Down
-            self.agent_pos = [r - 1, c]
-        elif direction == 'A' and c > 0:  # Left
-            self.agent_pos = [r, c - 1]
-        elif direction == 'D' and c < self.grid_size - 1:  # Right
-            self.agent_pos = [r, c + 1]
-        else:
-            print(" Bump! You hit a wall.")
+        if not self._in_bounds(new_pos):
+            print("Bang, you ran into a wall!")
             return
 
+        self.agent_pos = new_pos
         self._check_game_over()
+
+        # Keep sliding while standing on ice (and still alive)
+        while self.agent_alive and self.agent_pos in self.ice_positions:
+            print(" You slipped on ice!")
+            slide_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
+
+            if not self._in_bounds(slide_pos):
+                print(" You slid into a wall and stopped.")
+                break
+
+            self.agent_pos = slide_pos
+            self._check_game_over()
 
     def grab_gold(self):
         """Action to pick up the gold if present."""
@@ -112,6 +131,8 @@ class WumpusWorld:
                        cell_items.append("G")
                     if [r, c] in self.pit_positions:
                         cell_items.append("P")
+                    if [r,c] in self.ice_positions:
+                        cell_items.append("I")
 
                 cell_str = "".join(cell_items)
                 row_str += f" {cell_str.ljust(3)} |"

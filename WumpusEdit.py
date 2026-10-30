@@ -4,12 +4,13 @@ import random
 "ijkl to look, x to shoot"
 "need to make bow shoot one block ahead in direction you are looking"
 class WumpusWorld:
-    def __init__(self):
+    def __init__(self, show_letters = False):
         self.grid_size = 8
         self.agent_pos = [0, 0]  # Starts at bottom-left (0,0)
         self.agent_alive = True
         self.has_gold = False
         self.score = 0
+        self.show_letters = show_letters
 
         # Board elements
         self.wumpus_pos = None
@@ -103,12 +104,14 @@ class WumpusWorld:
                 cell_items = []
                 if [r, c] == self.agent_pos:
                     cell_items.append("A")
-                if [r, c] == self.wumpus_pos:
-                    cell_items.append("W")
-                if [r, c] == self.gold_pos and not self.has_gold:
-                    cell_items.append("G")
-                if [r, c] in self.pit_positions:
-                    cell_items.append("P")
+
+                if self.show_letters:
+                    if [r, c] == self.wumpus_pos:
+                        cell_items.append("W")
+                    if [r, c] == self.gold_pos and not self.has_gold:
+                       cell_items.append("G")
+                    if [r, c] in self.pit_positions:
+                        cell_items.append("P")
 
                 cell_str = "".join(cell_items)
                 row_str += f" {cell_str.ljust(3)} |"
@@ -118,7 +121,13 @@ class WumpusWorld:
 
 # --- Interactive Game Loop ---
 if __name__ == "__main__":
-    game = WumpusWorld()
+    while True:
+        choice = input("Show hidden letters for testing y/n: ").strip().lower()
+        if choice in ('Y','y','N','n'):
+            break
+        print("input y or n")
+    game = WumpusWorld(show_letters=(choice == 'y'))
+    
     print("Welcome to Wumpus World!")
     print("Controls: W (Up), S (Down), A (Left), D (Right) | G (Grab Gold) | Q (Quit)")
 

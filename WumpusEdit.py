@@ -4,6 +4,9 @@ import random
 "ijkl to look, x to shoot"
 "need to make bow shoot one block ahead in direction you are looking"
 class WumpusWorld:
+    DIRECTIONS = {'W': (1, 0), 'S': (-1, 0), 'A': (0, -1), 'D': (0, 1)}
+    OFFSETS = {'up': (1,0), 'down': (-1, 0), 'left': (0, -1), 'right': (0, 1)}
+
     def __init__(self, show_letters = False):
         self.grid_size = 8
         self.agent_pos = [0, 0]  # Starts at bottom-left (0,0)
@@ -14,6 +17,7 @@ class WumpusWorld:
 
         # Board elements
         self.wumpus_pos = None
+        self.bumbus_pos = None
         self.gold_pos = None
         self.pit_positions = []
         self.ice_positions = []
@@ -61,7 +65,7 @@ class WumpusWorld:
         return percepts if percepts else ["None"]
 
 
-    DIRECTIONS = {'W': (1, 0), 'S': (-1, 0), 'A': (0, -1), 'D': (0, 1)}
+    
 
     def _in_bounds(self, pos):
         return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < self.grid_size

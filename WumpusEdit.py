@@ -7,10 +7,12 @@ class WumpusWorld:
     def __init__(self, show_letters = False):
         self.grid_size = 8
         self.agent_pos = [0, 0]  # Starts at bottom-left (0,0)
+        self.aiming_pos = [0, 0] #Not aiming yet, so start with same pos as asent (0, 0)
         self.agent_alive = True
         self.has_gold = False
         self.score = 0
         self.show_letters = show_letters
+        self.has_arrow = True
 
         # Board elements
         self.wumpus_pos = None
@@ -62,9 +64,29 @@ class WumpusWorld:
 
 
     DIRECTIONS = {'W': (1, 0), 'S': (-1, 0), 'A': (0, -1), 'D': (0, 1)}
+    AIMING = {'I': (1, 0), 'K': (-1, 0), 'J': (0, -1), 'L': (0, 1)}
 
     def _in_bounds(self, pos):
         return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < self.grid_size
+    
+    def _aim_in_bounds(self, pos):
+        return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < slef.grid_size
+
+    def aim(self, aimDirection):
+        """Puts an aiming marker in the specified direction"""
+        if not self.agent_alive:
+            return
+            
+        self.aiming_pos = self.agent_pos
+        dr, dc = self.AIMING[aimDirection]
+        new_aim_pos = [self.aiming_pos[0] + dr, self.aiming_pos[1] + dc]
+
+        if not self._in_bounds(new_aim_pos):
+            print("You can't aim here, there is a wall.")
+            return
+
+        self.aiming_pos = new_aim_pos
+        self._check_game_over()
 
     def move(self, direction):
         """Moves the agent in the specified direction. slides an extra space if step on ice"""
@@ -74,24 +96,28 @@ class WumpusWorld:
         self.score -= 1  # -1 penalty per action
         dr, dc = self.DIRECTIONS[direction]
         new_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
+        new_aim_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
 
         if not self._in_bounds(new_pos):
             print("Bang, you ran into a wall!")
             return
 
         self.agent_pos = new_pos
+        self.aiming_pos = new_aim_pos
         self._check_game_over()
 
         # Keep sliding while standing on ice (and still alive)
         while self.agent_alive and self.agent_pos in self.ice_positions:
             print(" You slipped on ice!")
             slide_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
+            slide_aim_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
 
             if not self._in_bounds(slide_pos):
                 print(" You slid into a wall and stopped.")
                 break
 
             self.agent_pos = slide_pos
+            self.aiming_pos = slide_aim_pos
             self._check_game_over()
 
     def grab_gold(self):
@@ -133,6 +159,8 @@ class WumpusWorld:
                         cell_items.append("P")
                     if [r,c] in self.ice_positions:
                         cell_items.append("I")
+                if [r,c] == self.aiming_pos and self.aiming_pos != self.agent_pos:
+                    cell_items.append("*")
 
                 cell_str = "".join(cell_items)
                 row_str += f" {cell_str.ljust(3)} |"
@@ -162,6 +190,8 @@ if __name__ == "__main__":
 
         if action in ['W', 'A', 'S', 'D']:
             game.move(action)
+        elif action in ['I', 'J', 'K', 'L']:
+            game.aim(action)
         elif action == 'G':
             game.grab_gold()
         elif action == 'Q':

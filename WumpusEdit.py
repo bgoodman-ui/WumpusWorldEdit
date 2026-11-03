@@ -70,7 +70,7 @@ class WumpusWorld:
         return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < self.grid_size
     
     def _aim_in_bounds(self, pos):
-        return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < slef.grid_size
+        return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < self.grid_size
 
     def aim(self, aimDirection):
         """Puts an aiming marker in the specified direction"""

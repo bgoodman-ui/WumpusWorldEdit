@@ -9,6 +9,7 @@ class WumpusWorld:
         self.agent_pos = [0, 0]  # Starts at bottom-left (0,0)
         self.aiming_pos = [0, 0] #Not aiming yet, so start with same pos as asent (0, 0)
         self.agent_alive = True
+        self.wumpus_alive = True
         self.has_gold = False
         self.score = 0
         self.show_letters = show_letters
@@ -77,12 +78,16 @@ class WumpusWorld:
         if not self.agent_alive:
             return
             
+        if self.has_arrow == False:
+            print(" You don't have an arrow to aim with.")
+            return
+
         self.aiming_pos = self.agent_pos
         dr, dc = self.AIMING[aimDirection]
         new_aim_pos = [self.aiming_pos[0] + dr, self.aiming_pos[1] + dc]
 
         if not self._in_bounds(new_aim_pos):
-            print("You can't aim here, there is a wall.")
+            print(" You can't aim here, there is a wall.")
             return
 
         self.aiming_pos = new_aim_pos
@@ -129,9 +134,25 @@ class WumpusWorld:
         else:
             print(" There is no gold here to grab.")
 
+    def shoot_arrow(self):
+        """Action to shoot arrow in direction that person is aiming at."""
+        if self.agent_pos == self.aiming_pos:
+            print(" You need to aim in a direction first.")
+            return
+        
+        if self.aiming_pos == self.wumpus_pos and self.wumpus_alive:
+            self.wumpus_alive = False
+            self.has_arrow = False
+            self.score += 100
+            print(" You killed Wumpus!")
+        else:
+            self.has_arrow = False
+            self.score -= 25
+            print(" You didn't Kill Wumpus, and you don't have anymore arrows.")
+
     def _check_game_over(self):
         """Evaluates whether the agent stepped into lethal danger."""
-        if self.agent_pos == self.wumpus_pos:
+        if self.agent_pos == self.wumpus_pos and self.wumpus_alive:
             self.agent_alive = False
             self.score -= 1000
             print(" GAME OVER: You were eaten by the Wumpus!")
@@ -151,7 +172,7 @@ class WumpusWorld:
                     cell_items.append("A")
 
                 if self.show_letters:
-                    if [r, c] == self.wumpus_pos:
+                    if [r, c] == self.wumpus_pos and self.wumpus_alive:
                         cell_items.append("W")
                     if [r, c] == self.gold_pos and not self.has_gold:
                        cell_items.append("G")
@@ -194,6 +215,8 @@ if __name__ == "__main__":
             game.aim(action)
         elif action == 'G':
             game.grab_gold()
+        elif action == 'X':
+            game.shoot_arrow()
         elif action == 'Q':
             print("You safely retired from the cave.")
             break

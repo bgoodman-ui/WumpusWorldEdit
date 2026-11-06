@@ -129,6 +129,7 @@ class WumpusWorld:
         self.agent_pos = new_pos
         self.aiming_pos = new_aim_pos
         self._check_game_over()
+        self.kill_bumbus()
 
         # Keep sliding while standing on ice (and still alive)
         while self.agent_alive and self.agent_pos in self.ice_positions:
@@ -143,6 +144,7 @@ class WumpusWorld:
             self.agent_pos = slide_pos
             self.aiming_pos = slide_aim_pos
             self._check_game_over()
+            self.kill_bumbus()
 
     def grab_gold(self):
         """Action to pick up the gold if present."""
@@ -172,6 +174,13 @@ class WumpusWorld:
             self.has_arrow = False
             self.score -= 25
             print(" You didn't Kill Wumpus, and you don't have anymore arrows.")
+
+    def kill_bumbus(self):
+        "Kill bumbus if you stand in his square"
+        if self.bumbus_alive and self.agent_pos == self.bumbus_pos:
+            self.bumbus_alive = False
+            self.score += 100
+            print("bumbus is annilated by your presence!")
 
     def _check_game_over(self):
         """Evaluates whether the agent stepped into lethal danger."""
@@ -254,6 +263,7 @@ if __name__ == "__main__":
             break
         else:
             print("Invalid input!")
+
 
         if game.has_gold and game.agent_pos == [0, 0]:
             game.display_world()

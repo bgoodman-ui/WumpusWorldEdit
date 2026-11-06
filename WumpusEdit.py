@@ -60,6 +60,8 @@ class WumpusWorld:
         neighbors = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
         return [n for n in neighbors if 0 <= n[0] < self.grid_size and 0 <= n[1] < self.grid_size]
 
+
+
     def get_percepts(self):
         """Returns the sensory indicators for the agent's current position."""
         percepts = []
@@ -67,10 +69,18 @@ class WumpusWorld:
             percepts.append("Glitter ")
         if any(n == self.wumpus_pos for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Stench ")
-        #warning squares for bumbus
+        #warning squares for bumbus, bumbus kill if you stand directly to the left or right of it
+        #so warnings are for the squares to the right or left of it
         if self.bumbus_alive and (self.agent_pos == self._offset(self.bumbus_pos, 'left', 2) 
         or self.agent_pos == self._offset(self.bumbus_pos, 'right', 2)):
             percepts.append("Magic crackles in the air")
+        #warning percepts for areas above bumbus magic zone
+        for side in ('left', 'right'):
+            kill_zone = self._offset(self.bumbus_pos, side, 1)
+            if kill_zone is not None:
+                if (self.agent_pos == self._offset(kill_zone, 'up', 1) 
+                or self.agent_pos == self._offset(kill_zone, 'down', 1)):
+                    percepts.append("Magic crackles in the air")
 
         if any(n in self.pit_positions for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Breeze ")

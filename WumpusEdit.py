@@ -6,6 +6,7 @@ import random
 class WumpusWorld:
     DIRECTIONS = {'W': (1, 0), 'S': (-1, 0), 'A': (0, -1), 'D': (0, 1)}
     OFFSETS = {'up': (1,0), 'down': (-1, 0), 'left': (0, -1), 'right': (0, 1)}
+    AIMING = {'I': (1, 0), 'K': (-1, 0), 'J': (0, -1), 'L': (0, 1)}
 
     def __init__(self, show_letters = False):
         self.grid_size = 8
@@ -13,6 +14,7 @@ class WumpusWorld:
         self.aiming_pos = [0, 0] #Not aiming yet, so start with same pos as asent (0, 0)
         self.agent_alive = True
         self.wumpus_alive = True
+        self.bumbus_alive = True
         self.has_gold = False
         self.score = 0
         self.show_letters = show_letters
@@ -35,6 +37,10 @@ class WumpusWorld:
         # Place Wumpus
         self.wumpus_pos = random.choice(all_positions)
         all_positions.remove(self.wumpus_pos)
+
+        #Place Bumbus
+        self.bumbus_pos = random.choice(all_positions)
+        all_positions.remove(self.bumbus_pos)
 
         # Place Gold
         self.gold_pos = random.choice(all_positions)
@@ -61,6 +67,11 @@ class WumpusWorld:
             percepts.append("Glitter ")
         if any(n == self.wumpus_pos for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Stench ")
+        #warning squares for bumbus
+        if self.bumbus_alive and (self.agent_pos == self._offset(self.bumbus_pos, 'left', 2) 
+        or self.agent_pos == self._offset(self.bumbus_pos, 'right', 2)):
+            percepts.append("Magic crackles in the air")
+
         if any(n in self.pit_positions for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Breeze ")
         if any(n in self.ice_positions for n in self._get_neighbors(self.agent_pos)):
@@ -72,6 +83,11 @@ class WumpusWorld:
 
     def _in_bounds(self, pos):
         return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < self.grid_size
+
+    def _offset(self, pos, direction, distance = 1):
+        dr, dc = self.OFFSETS[direction]
+        new = [pos[0] + dr * distance, pos[1] + dc * distance]
+        return new if self._in_bounds(new) else None
     
     def _aim_in_bounds(self, pos):
         return 0 <= pos[0] < self.grid_size and 0 <= pos[1] < self.grid_size
@@ -148,6 +164,10 @@ class WumpusWorld:
             self.has_arrow = False
             self.score += 100
             print(" You killed Wumpus!")
+        elif self.aiming_pos == self.bumbus_pos and self.bumbus_alive:
+            self.bumbus_alive = False
+            self.has_arrow = False
+            print(" You kill bumbus, maybe there was an easier way to that...")
         else:
             self.has_arrow = False
             self.score -= 25
@@ -159,6 +179,13 @@ class WumpusWorld:
             self.agent_alive = False
             self.score -= 1000
             print(" GAME OVER: You were eaten by the Wumpus!")
+        elif self.bumbus_alive and (
+            self.agent_pos == self._offset(self.bumbus_pos, 'left', 1)
+            or self.agent_pos == self._offset(self.bumbus_pos, 'right', 1)
+        ):
+            self.agent_alive = False
+            self.score -= 1000
+            print(" Game Over: You will obliterated by magical force")   
         elif self.agent_pos in self.pit_positions:
             self.agent_alive = False
             self.score -= 1000
@@ -177,6 +204,8 @@ class WumpusWorld:
                 if self.show_letters:
                     if [r, c] == self.wumpus_pos and self.wumpus_alive:
                         cell_items.append("W")
+                    if [r, c] == self.bumbus_pos and self.bumbus_alive:
+                        cell_items.append("B")
                     if [r, c] == self.gold_pos and not self.has_gold:
                        cell_items.append("G")
                     if [r, c] in self.pit_positions:

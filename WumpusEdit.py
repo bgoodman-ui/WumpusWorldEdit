@@ -74,13 +74,18 @@ class WumpusWorld:
         if self.bumbus_alive and (self.agent_pos == self._offset(self.bumbus_pos, 'left', 2) 
         or self.agent_pos == self._offset(self.bumbus_pos, 'right', 2)):
             percepts.append("Magic crackles in the air")
-        #warning percepts for areas above bumbus magic zone
+        #warning percepts for areas above bumbus magic kill zone
         for side in ('left', 'right'):
             kill_zone = self._offset(self.bumbus_pos, side, 1)
             if kill_zone is not None:
                 if (self.agent_pos == self._offset(kill_zone, 'up', 1) 
                 or self.agent_pos == self._offset(kill_zone, 'down', 1)):
                     percepts.append("Magic crackles in the air")
+
+        #percept for if you are above or below bumbus
+        if self.bumbus_alive and (self.agent_pos == self._offset(self.bumbus_pos, 'up', 1)
+        or self.agent_pos == self._offset(self.bumbus_pos, 'down',1)):
+            percepts.append("You see a figure skulking in the shadows")
 
         if any(n in self.pit_positions for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Breeze ")

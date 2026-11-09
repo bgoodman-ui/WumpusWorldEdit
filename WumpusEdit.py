@@ -16,6 +16,10 @@ class WumpusWorld:
         self.wumpus_alive = True
         self.bumbus_alive = True
         self.has_gold = False
+        self.has_emerald = False
+        self.has_sapphire = False
+        self.has_ruby = False
+        self.has_diamond = False
         self.score = 0
         self.show_letters = show_letters
         self.has_arrow = True
@@ -24,6 +28,10 @@ class WumpusWorld:
         self.wumpus_pos = None
         self.bumbus_pos = None
         self.gold_pos = None
+        self.emerald_pos = None
+        self.sapphire_pos = None
+        self.ruby_pos = None
+        self.diamond_pos = None
         self.pit_positions = []
         self.ice_positions = []
 
@@ -44,6 +52,24 @@ class WumpusWorld:
 
         # Place Gold
         self.gold_pos = random.choice(all_positions)
+        all_positions.remove(self.gold_pos)
+
+        # Place Emerald
+        self.emerald_pos = random.choice(all_positions)
+        all_positions.remove(self.emerald_pos)
+
+        # Place Sapphire
+        self.sapphire_pos = random.choice(all_positions)
+        all_positions.remove(self.sapphire_pos)
+
+        # Place Ruby
+        self.ruby_pos = random.choice(all_positions)
+        all_positions.remove(self.ruby_pos)
+
+        # Have there be a 50% chance a Diamond is placed on the grid
+        if random.random() < 0.5:
+            self.diamond_pos = random.choice(all_positions)
+            all_positions.remove(self.diamond_pos)
 
         # Place Pits (Each remaining square has a 10% probability of being a pit)
         for pos in all_positions:
@@ -67,6 +93,15 @@ class WumpusWorld:
         percepts = []
         if self.agent_pos == self.gold_pos and not self.has_gold:
             percepts.append("Glitter ")
+        if self.agent_pos == self.emerald_pos and not self.has_emerald:
+            percepts.append("You see something shiny and Green")
+        if self.agent_pos == self.sapphire_pos and not self.has_sapphire:
+            percepts.append("You see something shiny and Blue")
+        if self.agent_pos == self.ruby_pos and not self.has_ruby:
+            percepts.append("You see something shiny and Red")
+        if self.diamond_pos != None:
+            if self.agent_pos == self.diamond_pos and not self.has_diamond:
+                percepts.append("You see something Really Shiny")
         if any(n == self.wumpus_pos for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Stench ")
         #warning squares for bumbus, bumbus kill if you stand directly to the left or right of it
@@ -232,6 +267,15 @@ class WumpusWorld:
                         cell_items.append("B")
                     if [r, c] == self.gold_pos and not self.has_gold:
                        cell_items.append("G")
+                    if [r, c] == self.emerald_pos and not self.has_emerald:
+                       cell_items.append("E")
+                    if [r, c] == self.sapphire_pos and not self.has_sapphire:
+                       cell_items.append("S")
+                    if [r, c] == self.ruby_pos and not self.has_ruby:
+                       cell_items.append("R")
+                    if self.diamond_pos != None:
+                        if [r, c] == self.diamond_pos and not self.has_diamond:
+                            cell_items.append("D")
                     if [r, c] in self.pit_positions:
                         cell_items.append("P")
                     if [r,c] in self.ice_positions:

@@ -314,8 +314,12 @@ if __name__ == "__main__":
         print("input y or n")
     game = WumpusWorld(show_letters=(choice == 'y'))
     
-    print("Welcome to Wumpus World!")
-    print("Controls: W (Up), S (Down), A (Left), D (Right) | G (Grab Gold) | Q (Quit)")
+    print("Welcome to Wumpus Bumbus World!")
+    print(" ")
+    print("Controls: W (Up), S (Down), A (Left), D (Right) | G (Grab Treasure) | Q (Quit)")
+    print("Aiming Controls: I (Aim Up), K (Aim Down), J (Aim Left), L (Aim Right) | X (Shoot Arrow)")
+    print("Grabbing Treasure: When in a room that has something 'glitter' or 'shiny', press 'G' to pick it up.")
+    print(" ")
 
     while game.agent_alive:
         game.display_world()

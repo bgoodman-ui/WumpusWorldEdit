@@ -196,14 +196,30 @@ class WumpusWorld:
             self._check_game_over()
             self.kill_bumbus()
 
-    def grab_gold(self):
+    def grab(self):
         """Action to pick up the gold if present."""
         if self.agent_pos == self.gold_pos and not self.has_gold:
             self.has_gold = True
             self.score += 1000
-            print(" You grabbed the Gold!")
+            print("You grabbed the Gold!")
+        elif self.agent_pos == self.emerald_pos and not self.has_emerald:
+            self.has_emerald = True
+            self.score += 250
+            print("You found an Emerald!")
+        elif self.agent_pos == self.sapphire_pos and not self.has_sapphire:
+            self.has_sapphire = True
+            self.score += 500
+            print("You found a Sapphire!")
+        elif self.agent_pos == self.ruby_pos and not self.has_ruby:
+            self.has_ruby = True
+            self.score += 750
+            print("You found a Ruby!")
+        elif self.agent_pos == self.diamond_pos and not self.has_diamond:
+            self.has_diamond = True
+            self.score += 1500
+            print("WOW! You found a Diamond!")
         else:
-            print(" There is no gold here to grab.")
+            print("There is nothing here to grab.")
 
     def shoot_arrow(self):
         """Action to shoot arrow in direction that person is aiming at."""
@@ -219,7 +235,7 @@ class WumpusWorld:
         elif self.aiming_pos == self.bumbus_pos and self.bumbus_alive:
             self.bumbus_alive = False
             self.has_arrow = False
-            print(" You kill bumbus, maybe there was an easier way to that...")
+            print(" You killed bumbus, maybe there was an easier way to that...")
         else:
             self.has_arrow = False
             self.score -= 25
@@ -244,7 +260,7 @@ class WumpusWorld:
         ):
             self.agent_alive = False
             self.score -= 1000
-            print(" Game Over: You will obliterated by magical force")   
+            print(" GAME OVER: You were obliterated by magical force")   
         elif self.agent_pos in self.pit_positions:
             self.agent_alive = False
             self.score -= 1000
@@ -314,7 +330,7 @@ if __name__ == "__main__":
         elif action in ['I', 'J', 'K', 'L']:
             game.aim(action)
         elif action == 'G':
-            game.grab_gold()
+            game.grab()
         elif action == 'X':
             game.shoot_arrow()
         elif action == 'Q':
@@ -323,10 +339,12 @@ if __name__ == "__main__":
         else:
             print("Invalid input!")
 
-
-        if game.has_gold and game.agent_pos == [0, 0]:
+        if game.has_gold == False and game.agent_pos == [0, 0]:
             game.display_world()
-            print(f" VICTORY! You escaped back to the start with the Gold! Final Score: {game.score}")
+            print(f"You still need to find the Gold")
+        elif game.has_gold and game.agent_pos == [0, 0]:
+            game.display_world()
+            print(f"VICTORY! You escaped back to the start with the Gold! Final Score: {game.score}")
             break
 
     if not game.agent_alive:

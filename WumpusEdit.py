@@ -15,6 +15,7 @@ class WumpusWorld:
         self.agent_alive = True
         self.wumpus_alive = True
         self.bumbus_alive = True
+        self.pumnus_around = True
         self.has_gold = False
         self.has_emerald = False
         self.has_sapphire = False
@@ -27,6 +28,7 @@ class WumpusWorld:
         # Board elements
         self.wumpus_pos = None
         self.bumbus_pos = None
+        self.pumnus_pos = None
         self.gold_pos = None
         self.emerald_pos = None
         self.sapphire_pos = None
@@ -49,6 +51,10 @@ class WumpusWorld:
         #Place Bumbus
         self.bumbus_pos = random.choice(all_positions)
         all_positions.remove(self.bumbus_pos)
+
+        #Place Pumnus
+        self.pumnus_pos = random.choice(all_positions)
+        all_positions.remove(self.pumnus_pos)
 
         # Place Gold
         self.gold_pos = random.choice(all_positions)
@@ -104,6 +110,8 @@ class WumpusWorld:
                 percepts.append("You see something Really Shiny")
         if any(n == self.wumpus_pos for n in self._get_neighbors(self.agent_pos)):
             percepts.append("Stench ")
+        if any(n == self.pumnus_pos for n in self._get_neighbors(self.agent_pos)):
+            percepts.append("You hear Raspy Laughing")
         #warning squares for bumbus, bumbus kill if you stand directly to the left or right of it
         #so warnings are for the squares to the right or left of it
         if self.bumbus_alive and (self.agent_pos == self._offset(self.bumbus_pos, 'left', 2) 
@@ -178,6 +186,44 @@ class WumpusWorld:
 
         self.agent_pos = new_pos
         self.aiming_pos = new_aim_pos
+
+        if self.agent_pos == self.pumnus_pos and self.pumnus_around:
+            if self.has_diamond == True:
+                self.has_diamond = False
+                self.diamond_pos = None
+                self.score -= 1500
+                self.pumnus_around = False
+                print("Pumnus stole your Diamond and retreated into the depths of the cave you can't explore.")
+            elif self.has_ruby == True:
+                self.has_ruby = False
+                self.ruby_pos = None
+                self.score -= 750
+                self.pumnus_around = False
+                print("Pumnus stole your Ruby and retreated into the depths of the cave you can't explore.")
+            elif self.has_sapphire == True:
+                self.has_sapphire = False
+                self.sapphire_pos = None
+                self.score -= 500
+                self.pumnus_around = False
+                print("Pumnus stole your Sapphire and retreated into the depths of the cave you can't explore.")
+            elif self.has_emerald == True:
+                self.has_emerald = False
+                self.emerald_pos = None
+                self.score -= 250
+                self.pumnus_around = False
+                print("Pumnus stole your Emerald and retreated into the depths of the cave you can't explore.")
+            elif self.has_gold == True:
+                self.agent_alive = False
+                self.score -= 1000
+                print("GAME OVER: Pumnus clawed to death over the gold you had")
+            else:
+                self.score -= 10
+                new_pumnus_move_pos = [self.agent_pos[0] - dr, self.agent_pos[1] - dc]
+                new_pumnus_aim_pos = [self.agent_pos[0] - dr, self.agent_pos[1] - dc]
+                self.agent_pos = new_pumnus_move_pos
+                self.aiming_pos = new_pumnus_aim_pos
+                print("Pumnus saw nothing of value on you and forcefully pushes you away.")
+
         self._check_game_over()
         self.kill_bumbus()
 
@@ -193,6 +239,44 @@ class WumpusWorld:
 
             self.agent_pos = slide_pos
             self.aiming_pos = slide_aim_pos
+
+            if self.agent_pos == self.pumnus_pos and self.pumnus_around:
+                if self.has_diamond == True:
+                    self.has_diamond = False
+                    self.diamond_pos = None
+                    self.score -= 1500
+                    self.pumnus_around = False
+                    print("Pumnus stole your Diamond and retreated into the depths of the cave you can't explore.")
+                elif self.has_ruby == True:
+                    self.has_ruby = False
+                    self.ruby_pos = None
+                    self.score -= 750
+                    self.pumnus_around = False
+                    print("Pumnus stole your Ruby and retreated into the depths of the cave you can't explore.")
+                elif self.has_sapphire == True:
+                    self.has_sapphire = False
+                    self.sapphire_pos = None
+                    self.score -= 500
+                    self.pumnus_around = False
+                    print("Pumnus stole your Sapphire and retreated into the depths of the cave you can't explore.")
+                elif self.has_emerald == True:
+                    self.has_emerald = False
+                    self.emerald_pos = None
+                    self.score -= 250
+                    self.pumnus_around = False
+                    print("Pumnus stole your Emerald and retreated into the depths of the cave you can't explore.")
+                elif self.has_gold == True:
+                    self.agent_alive = False
+                    self.score -= 1000
+                    print("GAME OVER: Pumnus clawed you to death over the gold you had")
+                else:
+                    self.score -= 10
+                    new_pumnus_move_ice_pos = [self.agent_pos[0] - dr - dr, self.agent_pos[1] - dc - dc]
+                    new_pumnus_aim_ice_pos = [self.agent_pos[0] - dr - dr, self.agent_pos[1] - dc - dc]
+                    self.agent_pos = new_pumnus_move_ice_pos
+                    self.aiming_pos = new_pumnus_aim_ice_pos
+                    print("Pumnus saw nothing of value on you and forcefully pushes you away.")
+
             self._check_game_over()
             self.kill_bumbus()
 
@@ -236,6 +320,10 @@ class WumpusWorld:
             self.bumbus_alive = False
             self.has_arrow = False
             print(" You killed bumbus, maybe there was an easier way to that...")
+        elif self.aiming_pos == self.pumnus_pos and self.pumnus_around:
+            self.agent_alive = False
+            self.score -= 1000
+            print("GAME OVER: Pumnus dodged your arrow and viciously ran towards you and clawed you to death.")
         else:
             self.has_arrow = False
             self.score -= 25
@@ -260,7 +348,7 @@ class WumpusWorld:
         ):
             self.agent_alive = False
             self.score -= 1000
-            print(" GAME OVER: You were obliterated by magical force")   
+            print(" GAME OVER: You were obliterated by magical force")
         elif self.agent_pos in self.pit_positions:
             self.agent_alive = False
             self.score -= 1000
@@ -281,6 +369,8 @@ class WumpusWorld:
                         cell_items.append("W")
                     if [r, c] == self.bumbus_pos and self.bumbus_alive:
                         cell_items.append("B")
+                    if [r, c] == self.pumnus_pos and self.pumnus_around:
+                        cell_items.append("PN")
                     if [r, c] == self.gold_pos and not self.has_gold:
                        cell_items.append("G")
                     if [r, c] == self.emerald_pos and not self.has_emerald:

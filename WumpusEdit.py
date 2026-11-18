@@ -9,7 +9,7 @@ class WumpusWorld:
     AIMING = {'I': (1, 0), 'K': (-1, 0), 'J': (0, -1), 'L': (0, 1)}
 
     def __init__(self, show_letters = False):
-        self.grid_size = 8
+        self.grid_size = 10
         self.agent_pos = [0, 0]  # Starts at bottom-left (0,0)
         self.aiming_pos = [0, 0] #Not aiming yet, so start with same pos as asent (0, 0)
         self.agent_alive = True
@@ -156,7 +156,7 @@ class WumpusWorld:
             return
             
         if self.has_arrow == False:
-            print(" You don't have an arrow to aim with.")
+            print("You don't have an arrow to aim with.")
             return
 
         self.aiming_pos = self.agent_pos
@@ -164,7 +164,7 @@ class WumpusWorld:
         new_aim_pos = [self.aiming_pos[0] + dr, self.aiming_pos[1] + dc]
 
         if not self._in_bounds(new_aim_pos):
-            print(" You can't aim here, there is a wall.")
+            print("You can't aim here, there is a wall.")
             return
 
         self.aiming_pos = new_aim_pos
@@ -229,12 +229,12 @@ class WumpusWorld:
 
         # Keep sliding while standing on ice (and still alive)
         while self.agent_alive and self.agent_pos in self.ice_positions:
-            print(" You slipped on ice!")
+            print("You slipped on ice!")
             slide_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
             slide_aim_pos = [self.agent_pos[0] + dr, self.agent_pos[1] + dc]
 
             if not self._in_bounds(slide_pos):
-                print(" You slid into a wall and stopped.")
+                print("You slid into a wall and stopped.")
                 break
 
             self.agent_pos = slide_pos
@@ -308,18 +308,18 @@ class WumpusWorld:
     def shoot_arrow(self):
         """Action to shoot arrow in direction that person is aiming at."""
         if self.agent_pos == self.aiming_pos:
-            print(" You need to aim in a direction first.")
+            print("You need to aim in a direction first.")
             return
         
         if self.aiming_pos == self.wumpus_pos and self.wumpus_alive:
             self.wumpus_alive = False
             self.has_arrow = False
             self.score += 100
-            print(" You killed Wumpus!")
+            print("You killed Wumpus!")
         elif self.aiming_pos == self.bumbus_pos and self.bumbus_alive:
             self.bumbus_alive = False
             self.has_arrow = False
-            print(" You killed bumbus, maybe there was an easier way to that...")
+            print("You killed bumbus, maybe there was an easier way to that...")
         elif self.aiming_pos == self.pumnus_pos and self.pumnus_around:
             self.agent_alive = False
             self.score -= 1000
@@ -327,7 +327,7 @@ class WumpusWorld:
         else:
             self.has_arrow = False
             self.score -= 25
-            print(" You didn't Kill Wumpus, and you don't have anymore arrows.")
+            print("You didn't Kill Wumpus, and you don't have anymore arrows.")
 
     def kill_bumbus(self):
         "Kill bumbus if you stand in his square"
@@ -341,22 +341,22 @@ class WumpusWorld:
         if self.agent_pos == self.wumpus_pos and self.wumpus_alive:
             self.agent_alive = False
             self.score -= 1000
-            print(" GAME OVER: You were eaten by the Wumpus!")
+            print("GAME OVER: You were eaten by the Wumpus!")
         elif self.bumbus_alive and (
             self.agent_pos == self._offset(self.bumbus_pos, 'left', 1)
             or self.agent_pos == self._offset(self.bumbus_pos, 'right', 1)
         ):
             self.agent_alive = False
             self.score -= 1000
-            print(" GAME OVER: You were obliterated by magical force")
+            print("GAME OVER: You were obliterated by magical force")
         elif self.agent_pos in self.pit_positions:
             self.agent_alive = False
             self.score -= 1000
-            print(" GAME OVER: You fell into a bottomless Pit!")
+            print("GAME OVER: You fell into a bottomless Pit!")
 
     def display_world(self):
         """Renders the grid from top-down viewpoint."""
-        print("\n--- WUMPUS WORLD BOARD ---")
+        print("\n  --- THE WORLD OF WUMPUS, BUMBUS, & PUMNUS GAME BOARD ---")
         for r in range(self.grid_size - 1, -1, -1):
             row_str = "|"
             for c in range(self.grid_size):
@@ -404,11 +404,48 @@ if __name__ == "__main__":
         print("input y or n")
     game = WumpusWorld(show_letters=(choice == 'y'))
     
-    print("Welcome to Wumpus Bumbus World!")
+    print("Welcome to:")
+    print(" ")
+    print("            THE WORLD OF WUMPUS, BUMBUS, & PUMNUS")
     print(" ")
     print("Controls: W (Up), S (Down), A (Left), D (Right) | G (Grab Treasure) | Q (Quit)")
     print("Aiming Controls: I (Aim Up), K (Aim Down), J (Aim Left), L (Aim Right) | X (Shoot Arrow)")
     print("Grabbing Treasure: When in a room that has something 'glitter' or 'shiny', press 'G' to pick it up.")
+    print(" ")
+    print("OBSTACLES & MONSTERS")
+    print(" ")
+    print("  -Pits (P): Bottomless pits that you can fall into which results in a GAME OVER. A breeze means a Pit is in an")
+    print("   adjacent room.")
+    print("  -Ice Rooms (I): When you walk into an ice room, you will slide into the next room in the direction you are")
+    print("   going in. An icy wind means an Ice Room is in an adjacent room.")
+    print("  -Wumpus (W): A monster that gives off a 'Stench' in his adjacent rooms and will kill you if you walk into the")
+    print("   room he's in. He can be killed with the arrow if you aim where he is at. He is worth 100 points.")
+    print("  -Bumbus (B): A monster that has ranged attacks to it's right and left that will kill you with magical force")
+    print("   if you step into those areas. Bumbus himself can be killed if you walk into his area or if you use the")
+    print("   arrow and aim where he is at (Be wise about this decison, you only have 1 arrow). He is worth 100 points.")
+    print("  -Pumnus (PN): A unique monster that behaves differently depending on what you have. If you have any gems, he")
+    print("   will steal the most valuable one you have and retreat deeper into the cave, where he's removed from the game")
+    print("   board (However, you are also deducted the amount of points that the stolen gem was worth). If you have")
+    print("   just the gold, Pumnus will kill you resulting in a 'GAME OVER'. FInally, if you have no treasures at all,")
+    print("   Pumnus will push you back to where you were before moving into his room, and you are deducted 10 points.")
+    print("   You can not kill Pumnus, and you get no points if he takes one of your gems. It is best to avoid him.")
+    print(" ")
+    print("TREASURES")
+    print(" ")
+    print("  -GOLD (G): The main treasue you are trying to find. Being in the same room as the Gold is indicatted")
+    print("   by 'glitter'. Worth 1000 points")
+    print("  -EMERALD (E): A gem worth 250 points. Being in the same room as the Emerald is indicated")
+    print("   by 'something shiny and green'.")
+    print("  -SAPPHIRE (S): A gem worth 500 points. Being in the same room as the Sapphire is indicated")
+    print("   by 'something shiny and blue'.")
+    print("  -RUBY (R): A gem worth 750 points. Being in the same room as the Ruby is indicated")
+    print("   by 'something shiny and red'.")
+    print("  -DIAMOND (D): A gem worth 1500 points. Being in the same room as the Diamond is indicated")
+    print("   by 'something really shiny'.")
+    print(" ")
+    print("MAIN GOAL: Find the gold, and then return to the room that you started in making as few")
+    print("moves as possible to not lose too manby points with each move you make. You can also")
+    print("collect any gems you find and/or kill any monsters you can for additional points.")
     print(" ")
 
     while game.agent_alive:
@@ -418,6 +455,8 @@ if __name__ == "__main__":
         print(f"Current Score: {game.score}")
 
         action = input("Enter action: ").strip().upper()
+
+        print(" ")
 
         if action in ['W', 'A', 'S', 'D']:
             game.move(action)
@@ -442,4 +481,4 @@ if __name__ == "__main__":
             break
 
     if not game.agent_alive:
-        print(f"Final Score: {game.score}")
+        print(f"FINAL SCORE: {game.score}")

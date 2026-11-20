@@ -3,7 +3,7 @@ python3 WumpusEdit.py <br>
 in the command line<br>
 This is an edit to the Wumpus World game with new features added. At the moment there are two additions planned to be made. <br>
 One is an ice block that slides you an additional tile forwards. If you step up into an ice block you will go up two spaces. Same with any of the other directions. <br>
-The second is a new monster named Bumpus. Bumpus is different from Wumpus in the fact he doesn't kill you if you step on his square. No, instead he can only kill you if you stand on his direct flanks (right or left) if you manage to get to his exact space then Bumpus will die instead.
+The second is a new monster named Bumbus. Bumbus is different from Wumpus in the fact he doesn't kill you if you step on his square. No, instead he can only kill you if you stand on his direct flanks (right or left) if you manage to get to his exact space then Bumbus will die instead.
 
 Controls: W (Up), S (Down), A (Left), D (Right) | G (Grab Treasure) | Q (Quit)
 Aiming Controls: I (Aim Up), K (Aim Down), J (Aim Left), L (Aim Right) | X (Shoot Arrow)
@@ -38,7 +38,10 @@ TREASURES
   -RUBY (R): A gem worth 750 points. Being in the same room as the Ruby is indicated
    by 'something shiny and red'.
   -DIAMOND (D): A gem worth 1500 points. Being in the same room as the Diamond is indicated
-   by 'something really shiny'.
+   by 'something really shiny'. IMPORTANT NOTE: The Diamond only has a 50 percent chance
+   of actually spawning in the cave. So while you may want to explaore the whole cave to
+   see if you can find the Diamond, just be aware of the monsters and obstacles, for your
+  search may be in vain if the Diamond is not even in the cave.
  
 MAIN GOAL: Find the gold, and then return to the room that you started in making as few
 moves as possible to not lose too manby points with each move you make. You can also

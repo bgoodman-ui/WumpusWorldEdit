@@ -327,7 +327,7 @@ class WumpusWorld:
         else:
             self.has_arrow = False
             self.score -= 25
-            print("You didn't Kill Wumpus, and you don't have anymore arrows.")
+            print("You hit nothing, and you don't have anymore arrows.")
 
     def kill_bumbus(self):
         "Kill bumbus if you stand in his square"
@@ -386,7 +386,7 @@ class WumpusWorld:
                         cell_items.append("P")
                     if [r,c] in self.ice_positions:
                         cell_items.append("I")
-                if [r,c] == self.aiming_pos and self.aiming_pos != self.agent_pos:
+                if [r,c] == self.aiming_pos and self.aiming_pos != self.agent_pos and self.has_arrow:
                     cell_items.append("*")
 
                 cell_str = "".join(cell_items)
